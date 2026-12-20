@@ -1,5 +1,9 @@
 package main
 
+import (
+	"net/http"
+)
+
 type Task struct {
 	ID          string `json:"id"`
 	Title       string `json:"title"`
@@ -13,3 +17,6 @@ var tasks = []Task{
 	{ID: "2", Title: "Task 2", Description: "This is the Second task", Status: false},
 	{ID: "3", Title: "Task 3", Description: "This is the third task", Status: false},
 }
+var nextID = 4
+
+func homeHandler(w http.ResponseWriter, r *http.Request) {}
