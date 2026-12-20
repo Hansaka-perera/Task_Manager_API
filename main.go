@@ -3,6 +3,7 @@ package main
 import (
 	"encoding/json"
 	"net/http"
+	"strings"
 )
 
 type Task struct {
@@ -31,6 +32,11 @@ func homeHandler(w http.ResponseWriter, r *http.Request) {
 			json.NewEncoder(w).Encode(tasks)
 			return
 
+		}
+
+		if !strings.HasPrefix(r.URL.Path, "/notes/") {
+			http.NotFound(w, r)
+			return
 		}
 
 	}
