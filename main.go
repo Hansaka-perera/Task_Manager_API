@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/json"
 	"net/http"
 )
 
@@ -19,4 +20,18 @@ var tasks = []Task{
 }
 var nextID = 4
 
-func homeHandler(w http.ResponseWriter, r *http.Request) {}
+func homeHandler(w http.ResponseWriter, r *http.Request) {
+
+	switch r.Method {
+
+	case http.MethodGet:
+
+		if r.URL.Path != "/tasks" {
+			w.Header().Set("Content-Type", "application/json")
+			json.NewEncoder(w).Encode(tasks)
+			return
+
+		}
+
+	}
+}
