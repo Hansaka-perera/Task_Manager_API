@@ -3,6 +3,7 @@ package main
 import (
 	"encoding/json"
 	"net/http"
+	"strconv"
 	"strings"
 )
 
@@ -27,17 +28,35 @@ func homeHandler(w http.ResponseWriter, r *http.Request) {
 
 	case http.MethodGet:
 
-		if r.URL.Path != "/tasks" {
+		if r.URL.Path == "/tasks" {
 			w.Header().Set("Content-Type", "application/json")
 			json.NewEncoder(w).Encode(tasks)
 			return
 
 		}
 
-		if !strings.HasPrefix(r.URL.Path, "/notes/") {
+		if !strings.HasPrefix(r.URL.Path, "/tasks/") {
 			http.NotFound(w, r)
 			return
 		}
+
+		idText := strings.TrimPrefix(r.URL.Path, "/tasks/")
+
+		id, err := strconv.Atoi(idText)
+		if err != nil || id < 1 {
+			http.Error(w, "Invalid task ID", http.StatusBadRequest)
+			return
+		}
+
+		for _, task := range tasks {
+			if task.ID == idText {
+				w.Header().Set("Content-Type", "application/json")
+				json.NewEncoder(w).Encode(task)
+				return
+			}
+		}
+
+		http.Error(w, "Note not found", http.StatusNotFound)
 
 	}
 }
