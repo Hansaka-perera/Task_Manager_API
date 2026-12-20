@@ -56,7 +56,28 @@ func homeHandler(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 
-		http.Error(w, "Note not found", http.StatusNotFound)
+		http.Error(w, "Task not found", http.StatusNotFound)
+
+	case http.MethodPost:
+
+		if r.URL.Path != "/tasks" {
+			http.NotFound(w, r)
+			return
+		}
+
+		var task Task
+
+		err := json.NewDecoder(r.Body).Decode(&task)
+		if err != nil {
+			http.Error(w, "Invalid JSON", http.StatusBadRequest)
+			return
+		}
+
+		task.ID = strconv.Itoa(nextID)
+		nextID++
+
+		tasks = append(tasks, task)
 
 	}
+
 }
