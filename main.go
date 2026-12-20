@@ -6,3 +6,10 @@ type Task struct {
 	Description string `json:"description"`
 	Status      bool   `json:"completed"`
 }
+
+var tasks = []Task{
+
+	{ID: "1", Title: "Task 1", Description: "This is the first task", Status: false},
+	{ID: "2", Title: "Task 2", Description: "This is the Second task", Status: false},
+	{ID: "3", Title: "Task 3", Description: "This is the third task", Status: false},
+}
