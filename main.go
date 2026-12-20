@@ -2,6 +2,8 @@ package main
 
 import (
 	"encoding/json"
+	"fmt"
+	"log"
 	"net/http"
 	"strconv"
 	"strings"
@@ -78,6 +80,87 @@ func homeHandler(w http.ResponseWriter, r *http.Request) {
 
 		tasks = append(tasks, task)
 
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusCreated)
+		json.NewEncoder(w).Encode(task)
+
+	case http.MethodPut:
+
+		if !strings.HasPrefix(r.URL.Path, "/tasks/") {
+			http.NotFound(w, r)
+			return
+		}
+
+		idText := strings.TrimPrefix(r.URL.Path, "/tasks/")
+
+		id, err := strconv.Atoi(idText)
+		if err != nil || id < 1 {
+			http.Error(w, "Invalid task ID", http.StatusBadRequest)
+			return
+		}
+
+		var updatedTask Task
+
+		err = json.NewDecoder(r.Body).Decode(&updatedTask)
+		if err != nil {
+			http.Error(w, "Invalid JSON", http.StatusBadRequest)
+			return
+		}
+
+		for i, task := range tasks {
+			if task.ID == idText {
+
+				tasks[i].Title = updatedTask.Title
+				tasks[i].Description = updatedTask.Description
+				tasks[i].Status = updatedTask.Status
+
+				w.Header().Set("Content-Type", "application/json")
+				json.NewEncoder(w).Encode(tasks[i])
+				return
+			}
+		}
+
+		http.Error(w, "Task not found", http.StatusNotFound)
+
+	case http.MethodDelete:
+
+		if !strings.HasPrefix(r.URL.Path, "/tasks/") {
+			http.NotFound(w, r)
+			return
+		}
+
+		idText := strings.TrimPrefix(r.URL.Path, "/tasks/")
+
+		id, err := strconv.Atoi(idText)
+		if err != nil || id < 1 {
+			http.Error(w, "Invalid task ID", http.StatusBadRequest)
+			return
+		}
+
+		for i, task := range tasks {
+			if task.ID == idText {
+
+				tasks = append(tasks[:i], tasks[i+1:]...)
+
+				fmt.Fprintln(w, "Task deleted successfully")
+				return
+			}
+		}
+
+		http.Error(w, "Task not found", http.StatusNotFound)
+
+	default:
+		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+
 	}
 
+}
+
+func main() {
+
+	http.HandleFunc("/", homeHandler)
+
+	fmt.Println("Tasks API running at http://localhost:8080")
+
+	log.Fatal(http.ListenAndServe(":8080", nil))
 }
